@@ -2,11 +2,24 @@ name: docker-build
 
 on:
   push:
-    branches:
-      - main
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      # Pinned: a new version can enable more rules and fail without a change here.
+      - name: Ruff
+        run: uvx ruff@0.17.8 check .
+
   build:
+    needs: lint
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -24,6 +37,14 @@ jobs:
           registry: c0d3.sh
           username: ${{ vars.C0D3SH_USERNAME }}
           password: ${{ secrets.C0D3SH_TOKEN }}
+
+      # Catches missing dependencies and import errors before anything is published.
+      - name: Start check
+        run: |
+          for platform in linux/amd64 linux/arm64; do
+            docker buildx build --load --platform "${platform}" --tag start-check .
+            docker run --rm --platform "${platform}" start-check mypv2mqtt --help
+          done
 
       # cosign-installer calls envsubst.
       - name: Install envsubst
