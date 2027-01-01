@@ -20,6 +20,8 @@ dev = ["ruff==0.17.8"]
 [tool.uv]
 # iot-daemonize sets no limits, and Renovate merges updates of the lock file by itself
 constraint-dependencies = ["bottle<0.14", "paho-mqtt<3"]
+# The waiting time in renovate.json does not apply to the maintenance of the lock file
+exclude-newer = "3 days"
 
 [project.scripts]
 mypv2mqtt = "mypv2mqtt.__main__:main"
