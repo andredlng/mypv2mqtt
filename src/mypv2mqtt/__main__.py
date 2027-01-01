@@ -6,7 +6,6 @@ import os
 import traceback
 
 import aiohttp
-
 import iot_daemonize
 import iot_daemonize.configuration as configuration
 
@@ -61,16 +60,29 @@ def main():
         program='mypv2mqtt',
         description='A my-PV ELWA to MQTT bridge'
     )
-    config.add_config_arg('mqtt_clientid', flags='--mqtt_clientid', default='mypv2mqtt',
-                     help='The clientid to send to the MQTT server. Default is mypv2mqtt.')
-    config.add_config_arg('mqtt_topic', flags='--mqtt_topic', default='bus/devices/MYDEVICE',
-                     help='The base topic to publish MQTT messages. Default is bus/devices/MYDEVICE.')
+    config.add_config_arg(
+        'mqtt_clientid',
+        flags='--mqtt_clientid',
+        default='mypv2mqtt',
+        help='The clientid to send to the MQTT server. Default is mypv2mqtt.',
+    )
+    config.add_config_arg(
+        'mqtt_topic',
+        flags='--mqtt_topic',
+        default='bus/devices/MYDEVICE',
+        help='The base topic to publish MQTT messages. '
+        'Default is bus/devices/MYDEVICE.',
+    )
     config.add_config_arg('api_url', flags='--api_url', default='URL_REQUIRED',
                      help='Full URL to fetch ELWA JSON data from.')
     config.add_config_arg('poll_interval', flags='--poll_interval', default=10,
                      help='Polling interval in seconds. Default is 10.')
-    config.add_config_arg('config', flags=['-c', '--config'], default='/etc/mypv2mqtt.conf',
-                     help='The path to the config file. Default is /etc/mypv2mqtt.conf.')
+    config.add_config_arg(
+        'config',
+        flags=['-c', '--config'],
+        default='/etc/mypv2mqtt.conf',
+        help='The path to the config file. Default is /etc/mypv2mqtt.conf.',
+    )
     config.parse_args()
 
     if config.config and os.path.isfile(config.config):
